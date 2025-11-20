@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/llm/">
+    <Project Path="LLMSharp/LLMSharp.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/NeuralNetwork/">
+    <Project Path="ANN/ANNTensorFlow.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="ANNTorch/ANNTorch.csproj" Id="876b6be8-5cee-473e-aa53-f98aa92583d4" />
+    <Project Path="ConsoleTest_ANN/ConsoleTest_ANN.csproj" />
+  </Folder>
+</Solution>

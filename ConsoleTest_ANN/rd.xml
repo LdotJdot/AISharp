@@ -1,0 +1,7 @@
+﻿<Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
+	<Application>
+		<Assembly Name="ANNTorch">
+			<Type  Name="ANNTorch.Models.SimpleFitting_torch" Dynamic="Required All"></Type>
+		</Assembly>
+	</Application>
+</Directives>
