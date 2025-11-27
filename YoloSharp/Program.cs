@@ -21,7 +21,7 @@ namespace YoloDemo
 
         static void Main(string[] args)
         {
-            PoseCheck.Run();
+            PoseCheck.Run(args);
             //ObjectDetect.Run();
         }
     }

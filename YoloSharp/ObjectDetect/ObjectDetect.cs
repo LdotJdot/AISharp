@@ -110,7 +110,7 @@ namespace YoloDemo
             image.Save(fileName, SKEncodedImageFormat.Jpeg, 80);
 
             PrintResults(results);
-            DisplayOutputFolder();
+            DisplayOutput(fileName);
         }
 
         private static void SetDrawingOptions()
@@ -185,7 +185,7 @@ namespace YoloDemo
                 Directory.CreateDirectory(_outputFolder);
         }
 
-        private static void DisplayOutputFolder()
-            => Process.Start("explorer.exe", _outputFolder);
+        private static void DisplayOutput(string path)
+             => Process.Start("explorer.exe", path);
     }
 }

@@ -64,15 +64,11 @@ namespace PoseEstimationDemo
             }
         }
 
-        internal static void Run()
+        internal static void Run(string[] args)
         {
             CreateOutputFolder();
             SetDrawingOptions();
 
-            foreach (var name in Assembly.GetExecutingAssembly().GetManifestResourceNames())
-            {
-                Console.WriteLine(name);
-            }
             var model = ReadResource("YoloSharp.EmbeddedModel.yolo11n-pose.onnx");
 
             // Initialize YoloDotNet.
@@ -117,7 +113,7 @@ namespace PoseEstimationDemo
 
             // Load input image as SKBitmap (or SKImage)
             // The image is sourced from SharedConfig for test/demo purposes.
-            using var image = SKBitmap.Decode(@"d:\tt2.png");
+            using var image = SKBitmap.Decode(args.Length>0 ? args[0] : @"d:\tt2.png");
 
             // Run inference
             var results = yolo.RunPoseEstimation(image, confidence: 0.25, iou: 0.7);
@@ -134,7 +130,7 @@ namespace PoseEstimationDemo
             image.Save(fileName, SKEncodedImageFormat.Jpeg, 80);
 
             PrintResults(results);
-            DisplayOutputFolder();
+            DisplayOutput(fileName);
         }
 
         private static void SetDrawingOptions()
@@ -215,7 +211,7 @@ namespace PoseEstimationDemo
                 Directory.CreateDirectory(_outputFolder);
         }
 
-        private static void DisplayOutputFolder()
-            => Process.Start("explorer.exe", _outputFolder);
+        private static void DisplayOutput(string path)
+            => Process.Start("explorer.exe", path);
     }
 }

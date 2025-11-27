@@ -6,8 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-	  <TrimMode>link</TrimMode>
+	  <TrimMode>full</TrimMode>
 	  <PublishTrimmed>true</PublishTrimmed>
+	  
 	   <!--<PublishAot>true</PublishAot>-->
 	  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 
