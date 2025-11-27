@@ -37,7 +37,8 @@ namespace AnnTorch
                 Console.WriteLine($"\n--- Epoch {epoch}/{epochs} ---");
 
                 Train(model, opt, loss, trainLd, epoch, batchSize, trainSize);
-                if (Validation(x, y, model, loss, goal, epoch))
+
+                if (Validation(x, y, model, loss, goal, epoch, lossFunction == LossEnum.CrossEntropy))
                 {
                     break;
                 }
@@ -52,7 +53,8 @@ namespace AnnTorch
             Module<Tensor, Tensor> model,
             Loss<Tensor, Tensor, Tensor> loss,
             double goal,
-            int epoch)
+            int epoch,
+            bool evaluatedAccuracy=false)
         {
             using (torch.no_grad())
             {      // 推理阶段不需要梯度
@@ -61,8 +63,18 @@ namespace AnnTorch
 
                 var prediction = model.forward(x);
                 var output = loss.forward(prediction, y);
-                var lossValue = output.ToSingle();
-                Console.WriteLine($"\rTrain: epoch {epoch} Loss: {lossValue.ToString("0.000000")}");
+                var lossValue = output.ToSingle();                
+
+                var sb = $"\rTrain: epoch {epoch} Loss: {lossValue.ToString("0.000000")}";
+                if (evaluatedAccuracy)
+                {
+                    var accu = argmax(prediction, dim: 1);
+                    float accuracy = accu.eq(y).to_type(ScalarType.Float32).mean().item<float>();
+                    sb+=($", Accuracy: {accuracy:P2}");
+                }
+
+                Console.WriteLine(sb);
+
                 if (lossValue <= goal)
                 {
                     Console.WriteLine($"目标损失 {goal} 达成，提前结束训练。");

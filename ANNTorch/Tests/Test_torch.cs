@@ -25,8 +25,8 @@ namespace ANNTorch.Tests
             );
 
             var opt = torch.optim.Adam(model.parameters(), lr: 5e-3);
-            var loss = torch.nn.functional.mse_loss;
-
+            var loss = torch.nn.functional.cross_entropy;
+            model.train();
             for (int i = 0; i < 4000; i++)
             {
 

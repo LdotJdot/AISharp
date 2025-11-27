@@ -7,6 +7,7 @@ using System.Linq;
 using Tensorflow.NumPy;
 using TorchSharp;
 using static TorchSharp.torch;
+using static TorchSharp.torch.nn;
 
 class Program
 {
@@ -15,6 +16,12 @@ class Program
         try
         {
             Console.WriteLine("torchsharp 神经网络测试");
+            TestFourClassClassification_Torch();
+            Console.WriteLine("任意键开始下一项");
+            Console.ReadLine();
+
+
+
             Test_torch.Case1();
             Console.WriteLine("任意键开始下一项");
             Console.ReadLine();
@@ -62,7 +69,108 @@ class Program
     }
 
 
-  
+    static void TestFourClassClassification_Torch()
+    {
+        // 1. 生成圆形边界二分类数据
+        int samplesPerClass = 1000;
+        float radius = 5.0f; // 圆的半径
+
+        List<Tensor> innerPoints = new List<Tensor>();
+        List<Tensor> outerPoints = new List<Tensor>();
+
+        // 生成数据点
+        for (int i = 0; i < samplesPerClass * 2; i++)
+        {
+            // 在 [-10, 10] 范围内随机生成点
+            float pt_x = (float)(new Random().NextDouble() * 20 - 10);
+            float pt_y = (float)(new Random().NextDouble() * 20 - 10);
+
+            // 计算到原点的距离
+            float distance = (float)Math.Sqrt(pt_x * pt_x + pt_y * pt_y);
+
+            if (distance < radius)
+            {
+                // 圆内点 -> 类别0
+                innerPoints.Add(torch.tensor(new float[] { pt_x, pt_y }));
+            }
+            else
+            {
+                // 圆外点 -> 类别1
+                outerPoints.Add(torch.tensor(new float[] { pt_x, pt_y }));
+            }
+
+            // 如果已经收集够样本，就退出
+            if (innerPoints.Count >= samplesPerClass && outerPoints.Count >= samplesPerClass)
+                break;
+        }
+
+        // 合并所有数据
+        // 确保两类样本数量平衡（取较小的数量）
+        int minCount = Math.Min(innerPoints.Count, outerPoints.Count);
+        innerPoints = innerPoints.Take(minCount).ToList();
+        outerPoints = outerPoints.Take(minCount).ToList();
+
+        // 合并数据
+        Tensor x_inner = torch.stack(innerPoints.ToArray());
+        Tensor x_outer = torch.stack(outerPoints.ToArray());
+        Tensor x = torch.cat([x_inner, x_outer], 0);
+
+        // 创建标签：圆内=0, 圆外=1
+        Tensor y_inner = torch.zeros(minCount, ScalarType.Int64);
+        Tensor y_outer = torch.ones(minCount, ScalarType.Int64);
+        Tensor y = torch.cat([y_inner, y_outer], 0);
+
+        Console.WriteLine($"数据统计: 圆内点 {minCount} 个, 圆外点 {minCount} 个");
+
+        // 2. 创建2分类模型
+        var model = new ClassificationModel_torch(
+            "2Classifier",
+            inputSize: 2,
+            hiddenLayers: [
+                (24, Activation.Relu),
+            ],
+            numClasses: 2,
+            outputActivation: Activation.Softmax
+        );
+
+        Console.WriteLine("开始训练2分类模型...");
+
+        // 3. 训练模型
+        Train_torch.TrainingLoop(
+            x, y,
+            model,
+            lossFunction: LossEnum.CrossEntropy,
+            optimizerType: OptimEnum.Adam,
+            lr: 2e-3,
+            goal: 1e-4,
+            epochs: 1500,
+            batchSize: 32
+        );
+
+        // 4. 测试预测
+        Console.WriteLine("\n测试预测:");
+
+        var TestQuadrantPrediction = (ClassificationModel_torch model, float x, float y, string quadrantName) =>
+        {
+            using Tensor input = torch.tensor(new float[] { x, y }, new long[] { 1, 2 });
+            Tensor probabilities = model.PredictProbabilities(input);
+            Tensor predictedClass = model.PredictClasses(input);
+
+            var cat = predictedClass.item<long>();
+            Console.WriteLine($"预设{quadrantName} ({x}, {y})=> \t预测类别:{(cat==0?"内部":"外部")}, " +
+                              $"概率 [{probabilities[0, 0].item<float>():F3}, " +
+                              $"{probabilities[0, 1].item<float>():F3}]");
+        };
+
+        // 测试四个象限的样本
+        TestQuadrantPrediction(model, 1.0f, 3.2f, "内部");   // 类别0
+        TestQuadrantPrediction(model, -2.0f, 3.0f, "内部"); // 类别1  
+        TestQuadrantPrediction(model, -5.0f, -6.0f, "外部");// 类别2
+        TestQuadrantPrediction(model, 7f, -1.0f, "外部"); // 类别3
+        TestQuadrantPrediction(model, 0f, 5.0f, "边缘"); // 类别3
+        TestQuadrantPrediction(model, 0f, 6f, "外部"); // 类别3
+        TestQuadrantPrediction(model, 3.5f, 4.5f, "外部"); // 类别3
+    }
 
 
     static void TestAddNetwork_Torch()

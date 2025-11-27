@@ -48,3 +48,31 @@ internal static class OptimFactory
         };
     }
 }
+
+
+public enum Activation
+{
+    Relu,
+    Sigmoid,
+    Tanh,
+    Identity,
+    Softmax,
+    LogSoftmax
+}
+
+internal static class ActivationFactory
+{
+    public static Module<Tensor, Tensor> BuildActivation(Activation act)
+    {
+        return act switch
+        {
+            Activation.Relu => ReLU(),
+            Activation.Sigmoid => Sigmoid(),
+            Activation.Tanh => Tanh(),
+            Activation.Identity => Identity(),
+            Activation.Softmax => Softmax(1),
+            Activation.LogSoftmax => LogSoftmax(1),
+            _ => throw new NotImplementedException(),
+        };
+    }
+}

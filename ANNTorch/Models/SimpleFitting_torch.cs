@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ANNTorch.Models.Common;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using TorchSharp;
 using TorchSharp.Modules;
@@ -7,49 +8,12 @@ using static TorchSharp.torch.nn;
 
 namespace ANNTorch.Models
 {
-    public enum Activation
-    {
-        Relu,
-        Sigmoid,
-        Tanh,
-        Identity,
-        Softmax,
-        LogSoftmax
-    }
-
-    public readonly struct HiddenLayerInfo
-    {
-        public readonly int Size;
-        public readonly Activation Activation =Activation.Relu;
-        public readonly double Dropout = 0;
-
-        public HiddenLayerInfo(int size, Activation act = Activation.Relu, double dropout = 0)
-        {
-            Size= size;
-            Activation= act;
-            Dropout= dropout;
-        }
-
-        public static implicit operator HiddenLayerInfo((int,Activation) layer)
-        {
-            return new HiddenLayerInfo(layer.Item1,layer.Item2);
-        }
-    }
-
-
-
     public class SimpleFitting_torch : Module<Tensor, Tensor>
     {
         const double epsillon = 1e-6;
 
         Module<Tensor, Tensor>? features = null;
 
-        public static void RegAOT
-            <[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties)] T>
-(T t)
-        {
-            t.GetType();
-        }
 
         public SimpleFitting_torch(string modelName, int inputSize, HiddenLayerInfo[] hiddenLayers, int outputSize):base(modelName)
         {
@@ -66,7 +30,7 @@ namespace ANNTorch.Models
                 {
                     layers.Add(Linear(lastSize, l.Size));
                     lastSize = l.Size;
-                    layers.Add(BuildActivation(l.Activation));
+                    layers.Add(ActivationFactory.BuildActivation(l.Activation));
                     if (l.Dropout > epsillon)
                     {
                         layers.Add(Dropout(l.Dropout));
@@ -80,19 +44,7 @@ namespace ANNTorch.Models
             RegisterComponents();
         }
 
-        Module<Tensor, Tensor> BuildActivation(Activation act)
-        {
-            return act switch
-            {
-                Activation.Relu => ReLU(),
-                Activation.Sigmoid => Sigmoid(),
-                Activation.Tanh => Tanh(),
-                Activation.Identity => Identity(),
-                Activation.Softmax => Softmax(1),
-                Activation.LogSoftmax => LogSoftmax(1),
-                _ => throw new NotImplementedException(),
-            };
-        }   
+      
 
         public override Tensor forward(Tensor input)
         {
