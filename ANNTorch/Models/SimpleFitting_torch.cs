@@ -38,6 +38,8 @@ namespace ANNTorch.Models
                 }
             }
 
+             
+
             layers.Add(Linear(hiddenLayers[^1].Size, outputSize));
 
             features=Sequential(layers.ToArray());

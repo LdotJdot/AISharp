@@ -18,4 +18,8 @@
   <Folder Name="/Yolo/">
     <Project Path="YoloInSharp_YoloDotNet/YoloInSharp_YoloDotNet.csproj" Id="7e7412aa-7109-4a01-9815-78b348688a9d" />
   </Folder>
+  <Folder Name="/Yolo/YoloInSharp_YoloSharp/">
+    <Project Path="YoloInSharp_YoloSharp/YoloSharp/YoloSharp.csproj" />
+    <Project Path="YoloInSharp_YoloSharp/YoloSharpDemo/YoloSharpDemo.csproj" />
+  </Folder>
 </Solution>
