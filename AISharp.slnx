@@ -9,13 +9,13 @@
     </Project>
   </Folder>
   <Folder Name="/NeuralNetwork/">
-    <Project Path="ANN/ANNTensorFlow.csproj">
+    <Project Path="ANNTensorFlow/ANNTensorFlow.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="ANNTorch/ANNTorch.csproj" Id="876b6be8-5cee-473e-aa53-f98aa92583d4" />
     <Project Path="ConsoleTest_ANN/ConsoleTest_ANN.csproj" />
   </Folder>
   <Folder Name="/Yolo/">
-    <Project Path="YoloSharp/YoloSharp.csproj" Id="7e7412aa-7109-4a01-9815-78b348688a9d" />
+    <Project Path="YoloInSharp_YoloDotNet/YoloInSharp_YoloDotNet.csproj" Id="7e7412aa-7109-4a01-9815-78b348688a9d" />
   </Folder>
 </Solution>
