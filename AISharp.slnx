@@ -15,6 +15,9 @@
     <Project Path="ANNTorch/ANNTorch.csproj" Id="876b6be8-5cee-473e-aa53-f98aa92583d4" />
     <Project Path="ConsoleTest_ANN/ConsoleTest_ANN.csproj" />
   </Folder>
+  <Folder Name="/OCR/">
+    <Project Path="OCRSharp/OCRSharp.csproj" />
+  </Folder>
   <Folder Name="/Voice/">
     <Project Path="Voice_Whisper/Voice_Whisper.csproj">
       <Platform Solution="*|x64" Project="x64" />
